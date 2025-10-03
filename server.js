@@ -59,6 +59,43 @@ app.post('/order', async (req, res) => {
       });
     }
 
+    // Validate items array
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Items must be a non-empty array'
+      });
+    }
+
+    // Validate each item in the order
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      
+      // Check if product ID exists
+      if (!item.product) {
+        return res.status(400).json({
+          success: false,
+          message: `Item ${i + 1}: Missing product ID`
+        });
+      }
+
+      // Check if product ID is a valid ObjectId
+      if (!mongoose.Types.ObjectId.isValid(item.product)) {
+        return res.status(400).json({
+          success: false,
+          message: `Item ${i + 1}: Invalid product ID format`
+        });
+      }
+
+      // Check if quantity is valid
+      if (!item.quantity || item.quantity < 1) {
+        return res.status(400).json({
+          success: false,
+          message: `Item ${i + 1}: Quantity must be at least 1`
+        });
+      }
+    }
+
     // Create new order
     const newOrder = new Order({
       items,
